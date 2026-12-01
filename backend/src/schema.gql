@@ -1,0 +1,193 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+type Comment {
+  id: Int!
+  text: String!
+  fromUser: User!
+  ticket: Ticket!
+}
+
+type Ticket {
+  id: Int!
+  title: String!
+  desc: String!
+  urgency: TicketUrgency!
+  status: TicketStatus!
+  allowComments: Boolean!
+  fromUser: User!
+  forBuilding: Building!
+  comments: [Comment!]
+}
+
+enum TicketUrgency {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum TicketStatus {
+  PENDING
+  IN_PROGRESS
+  RESOLVED
+  REJECTED
+}
+
+type BuildingJoinRequest {
+  id: Int!
+  status: JoinRequestStatus!
+  createdAt: DateTime!
+  user: User!
+  building: Building!
+}
+
+enum JoinRequestStatus {
+  PENDING
+  APPROVED
+  DECLINED
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+type Building {
+  id: Int!
+  name: String!
+  type: BuildingType!
+  ticketCount: Int
+}
+
+enum BuildingType {
+  RESIDENTIAL
+  COMMERCIAL
+  INSTITUTIONAL
+  OTHER
+}
+
+type User {
+  id: Int!
+  name: String!
+  email: String
+  type: UserType!
+}
+
+enum UserType {
+  USER
+  MANAGER
+  ADMIN
+}
+
+type AdminMetrics {
+  properties: Int!
+  users: Int!
+  tickets: Int!
+  openTickets: Int!
+  pendingRequests: Int!
+}
+
+type FaceMatch {
+  matched: Boolean!
+  similarity: Float!
+}
+
+type Query {
+  me: User!
+  googleAccountLinked: Boolean!
+  users: [User!]!
+  user(id: Int!): User!
+  properties: [Building!]!
+  availableProperties: [Building!]!
+  property(id: Int!): Building!
+  propertyJoinRequests: [BuildingJoinRequest!]!
+  myPropertyJoinRequests: [BuildingJoinRequest!]!
+  adminMetrics: AdminMetrics!
+  tickets: [Ticket!]!
+  ticket(id: Int!): Ticket!
+  commentsForTicket(ticketId: Int!): [Comment!]!
+  hasMyFaceProfile: Boolean!
+}
+
+type Mutation {
+  register(input: RegisterInput!): User!
+  login(email: String!, password: String!): User!
+  googleLogin(credential: String!): User!
+  linkGoogleAccount(credential: String!): User!
+  logout: Boolean!
+  deleteUser(id: Int!): Boolean!
+  createProperty(input: CreateBuildingDto!): Building!
+  updateProperty(id: Int!, input: UpdateBuildingDto!): Building!
+  assignLandlord(propertyId: Int!, userId: Int!): Building!
+  requestPropertyAccess(propertyId: Int!): BuildingJoinRequest!
+  reviewPropertyAccess(requestId: Int!, decision: JoinRequestDecision!): BuildingJoinRequest!
+  deleteProperty(id: Int!): Boolean!
+  createTicket(input: CreateTicketDto!): Ticket!
+  updateTicket(id: Int!, input: UpdateTicketDto!): Ticket!
+  deleteTicket(id: Int!): Boolean!
+  createComment(ticketId: Int!, input: CreateCommentDto!): Comment!
+  updateComment(id: Int!, input: UpdateCommentDto!): Comment!
+  deleteComment(id: Int!): Boolean!
+  sendSupportMessage(input: SupportInput!): Boolean!
+  enrollMyFace(input: FaceProfileInput!): Boolean!
+  verifyMyFace(input: FaceProfileInput!): FaceMatch!
+  deleteMyFaceProfile: Boolean!
+}
+
+input RegisterInput {
+  name: String!
+  email: String!
+  password: String!
+}
+
+input CreateBuildingDto {
+  name: String!
+  type: BuildingType!
+  landlordIds: [Int!]
+}
+
+input UpdateBuildingDto {
+  name: String
+  type: BuildingType
+  landlordIds: [Int!]
+}
+
+enum JoinRequestDecision {
+  APPROVE
+  DECLINE
+}
+
+input CreateTicketDto {
+  title: String!
+  desc: String!
+  buildingId: Int!
+  urgency: TicketUrgency
+  allowComments: Boolean
+}
+
+input UpdateTicketDto {
+  title: String
+  desc: String
+  urgency: TicketUrgency
+  status: TicketStatus
+  allowComments: Boolean
+}
+
+input CreateCommentDto {
+  text: String!
+}
+
+input UpdateCommentDto {
+  text: String!
+}
+
+input SupportInput {
+  subject: String!
+  message: String!
+}
+
+input FaceProfileInput {
+  descriptor: [Float!]!
+}

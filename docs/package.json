@@ -1,0 +1,12 @@
+{
+  "name": "renova-homa-api-docs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate": "magidoc generate",
+    "preview": "magidoc preview"
+  },
+  "devDependencies": {
+    "@magidoc/cli": "^9.0.1"
+  }
+}
